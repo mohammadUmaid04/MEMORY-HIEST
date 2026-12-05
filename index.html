@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Memory Heist</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:ui-monospace,Menlo,Consolas,monospace;color:#cfe}
+canvas{display:block}.h{position:fixed;pointer-events:none;text-shadow:0 0 6px #000}
+#obj{top:14px;left:16px;font-size:13px;max-width:380px;line-height:1.5}#hint{bottom:90px;width:100%;text-align:center;font-size:16px;color:#fff}
+#msg{bottom:130px;width:100%;text-align:center;font-size:15px;color:#7dffb2}#cross{top:50%;left:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff8}
+#vig{inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.75))}#bar{bottom:12px;width:100%;text-align:center;font-size:12px;color:#789}
+#ov,#pz{position:fixed;inset:0;background:rgba(0,6,5,.93);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:5;flex-direction:column}
+#pz{display:none;overflow:auto}#ov h1{color:#e33;letter-spacing:.18em;font-size:clamp(22px,5vw,44px)}#ov p,.box p{max-width:560px;line-height:1.6;color:#9cb}
+.box{max-width:640px}.box h2{color:#7dffb2}button,input{font:inherit;background:#0a1a14;color:#7dffb2;border:1px solid #3a8;padding:8px 14px;margin:6px;cursor:pointer}
+#hide.wardrobe,#hide.locker{background:repeating-linear-gradient(90deg,rgba(0,0,0,.96) 0 46px,rgba(0,0,0,.25) 46px 54px)}#hide.bed{background:linear-gradient(rgba(0,0,0,.97) 0 58%,rgba(0,0,0,.15) 58% 68%,rgba(0,0,0,.97) 68%)}#pz{z-index:7}</style></head><body>
+<div class="h" id="obj"></div><div class="h" id="hint"></div><div class="h" id="msg"></div><div class="h" id="cross"></div><div class="h" id="vig"></div>
+<div class="h" id="bar">WASD move · Mouse look · Shift sprint · Space jump · C crouch · E interact/hide · R spare battery · I inventory · F flashlight (battery) · Shift sprint (stamina) · E use terminal</div>
+<div id="ov"><h1>MEMORY HEIST</h1><p>You are Dr. Mara Quinn. Helix Dynamics' villa hides a secret hive three floors down, and your mentor Dr. Voss vanished inside it. Find the notes, crack the security terminals with Data Structures, steal the T-Virus sample and escape before the facility destroys itself. Something is loose below: it hunts by sound and light.</p><p><button onclick="DIFF=DIFFS.n">STORY MODE</button><button onclick="DIFF=DIFFS.h">HARD MODE</button></p><p style="color:#7dffb2">Choose a mode to begin</p></div>
+<div class="h" id="stat" style="top:14px;right:16px;font-size:12px;text-align:right;line-height:1.6"></div><div class="h" id="sub" style="bottom:150px;width:100%;text-align:center;font-size:17px;color:#fff;padding:0 10%;box-sizing:border-box"></div><div class="h" id="hurt" style="inset:0;background:radial-gradient(circle,transparent 30%,rgba(200,0,0,.9));opacity:0"></div>
+<div class="h" id="warn" style="top:60px;width:100%;text-align:center;font-size:18px;color:#f55;z-index:6"></div><div class="h" id="hide" style="inset:0;display:none"></div>
+<div id="pz"></div>
+<script>
+/* BOOT CHECK: shows a readable message instead of a blank page if a file is missing or a script crashes. */
+(function(){const errs=[];addEventListener('error',e=>{errs.push((e.filename||'').split('/').pop()+':'+e.lineno+' '+e.message)});
+ addEventListener('load',()=>{const need={'engine.js':'R','textures.js':'mat','world.js':'B','props.js':'tube','villa.js':'frontDoor','hive.js':'openCase','audio.js':'SND','ui.js':'UI','enemy.js':'G','decor.js':'HIDE','collapse.js':'COL','story.js':'STORY','puzzles.js':'PZ','player.js':'P','main.js':'objective'},miss=[];
+  for(const f in need){try{if(new Function('return typeof '+need[f])()==='undefined')miss.push(f)}catch(e){miss.push(f)}}
+  if(!miss.length&&!errs.length)return;const d=document.createElement('div');d.style.cssText='position:fixed;z-index:99;left:0;right:0;top:0;background:#300;color:#fff;font:13px monospace;padding:12px;white-space:pre-wrap';
+  d.textContent='MEMORY HEIST FAILED TO START\n'+(miss.length?'Missing or broken files: '+miss.join(', ')+'\nMake sure ALL .js files sit in the same folder as index.html.\n':'')+(errs.length?'First errors:\n'+errs.slice(0,4).join('\n'):'');document.body.appendChild(d)})})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/math/SimplexNoise.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/SSAOShader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SSAOPass.js"></script>
+<script src="engine.js"></script><script src="textures.js"></script><script src="world.js"></script><script src="props.js"></script><script src="villa.js"></script><script src="hive.js"></script><script src="audio.js"></script><script src="ui.js"></script><script src="enemy.js"></script><script src="decor.js"></script><script src="collapse.js"></script><script src="story.js"></script>
+<script src="post.js"></script><script src="atmos.js"></script>
+<script src="puzzles.js"></script><script src="player.js"></script><script src="hand.js"></script><script src="main.js"></script>
+</body></html>
